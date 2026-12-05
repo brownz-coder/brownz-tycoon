@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#08111f"><title>BROWNZ TYCOON — Build Your Empire</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#111f32;--line:#263b55;--gold:#f5c45b;--mint:#55ddb0;--muted:#9aabc0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fb;font:15px system-ui,Arial;overflow-x:hidden}
+header{padding:14px 16px;background:#0c192a;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:5}
+.brand{font-weight:900;letter-spacing:1px}.brand span{color:var(--gold)}.cash{font-weight:800;color:var(--mint)}
+main{max-width:1100px;margin:auto;padding:14px;display:grid;gap:12px}
+#scene{height:50vh;min-height:300px;max-height:520px;border:1px solid #42566e;border-radius:18px;box-shadow:0 18px 45px #0008}
+.sceneTag{background:#071321df;border:1px solid #ffffff2b;backdrop-filter:blur(8px);box-shadow:0 5px 18px #0005}
+.stat,.panel{background:linear-gradient(145deg,#162942,#0e1a2b);border:1px solid #304760;box-shadow:0 8px 24px #0003}
+button{transition:transform .15s,filter .15s}button:active{transform:scale(.97);filter:brightness(1.2)}
+.brand{font-size:20px;text-shadow:0 2px 12px #f5c45b33}
+
+#scene{height:42vh;min-height:260px;max-height:440px;border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative;background:linear-gradient(#91b9cf,#d4dfc5)}
+#game{width:100%;height:100%;display:block;touch-action:pan-y}
+.sceneTag{position:absolute;top:10px;left:10px;background:#08111fce;padding:8px 11px;border-radius:9px;font-size:12px}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px}
+.stat small{color:var(--muted);display:block}.stat strong{font-size:18px}
+button{background:#1a304a;color:#fff;border:1px solid #36516e;border-radius:10px;padding:11px 13px;font-weight:700;cursor:pointer}
+button.primary{background:#9b6b17;border-color:#d9a83f;color:#fff}button:disabled{opacity:.4}
+h2{font-size:17px;margin:0 0 10px}.muted{color:var(--muted);font-size:13px}.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.action{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;min-height:85px}.action b{font-size:15px}.action small{color:#b5c4d5;font-weight:400}
+.log{max-height:120px;overflow:auto;color:#c8d5e4;font-size:13px;line-height:1.6}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+@media(min-width:760px){main{grid-template-columns:1.4fr 1fr}#scene,.hud,.panel.full,footer{grid-column:1/-1}}
+
+body{background:radial-gradient(ellipse at 50% -20%,#243b58 0%,#08111f 58%);background-attachment:fixed}
+header{background:linear-gradient(100deg,#091321f2,#172941f2);border-bottom:1px solid #9c7a3b66;box-shadow:0 8px 28px #0005}
+.brand span{color:#f4c96b;text-shadow:0 0 18px #d99c35aa}
+#scene{height:54vh;min-height:340px;max-height:590px;border:1px solid #b68b4b88;border-radius:20px;box-shadow:0 22px 55px #0009,inset 0 0 35px #fff1}
+.stat,.panel{background:linear-gradient(145deg,#1a2c43f5,#0a1728f5);border:1px solid #b28b4b55;box-shadow:0 12px 30px #0005}
+.stat strong{color:#f5d68e}
+button.primary{background:linear-gradient(135deg,#a97928,#e0b75d);border-color:#f1d18a;color:#17120a;box-shadow:0 5px 18px #d59a3630}
+
+</style>
+</head>
+<body>
+<header><div><div class="brand">BROWNZ <span>TYCOON</span></div><div class="muted">BUILD • TRADE • EXPAND</div></div><div class="cash" id="cashTop">UGX 100,000</div></header>
+<main>
+<section id="scene"><canvas id="game"></canvas><div class="sceneTag">🏙️ YOUR BUSINESS DISTRICT · DRAG TO LOOK</div></section>
+<section class="hud">
+<div class="stat"><small>💵 Cash</small><strong id="cash">UGX 100,000</strong></div>
+<div class="stat"><small>📦 Stock</small><strong id="stock">10 units</strong></div>
+<div class="stat"><small>📅 Day</small><strong id="day">1</strong></div>
+</section>
+<section class="panel">
+<h2>🏪 Your starter shop</h2><div id="shopStatus" class="muted">A small neighbourhood shop. Buy stock, then serve customers.</div>
+<div class="actions" style="margin-top:10px">
+<button class="action" id="buy"><b>📦 Buy 5 stock</b><small>Cost: UGX 20,000</small></button>
+<button class="action primary" id="sell"><b>🛍️ Serve customers</b><small>Sell up to 5 units</small></button>
+<button class="action" id="upgrade"><b>🏬 Upgrade shop</b><small>Cost: UGX 80,000</small></button>
+<button class="action" id="hire"><b>🧑‍💼 Hire an assistant</b><small>Cost: UGX 30,000</small></button>
+</div></section>
+<section class="panel">
+<h2>📈 Business report</h2><div class="muted" id="report">No sales yet. Your first goal is to make UGX 25,000 in revenue.</div>
+<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button id="nextDay" class="primary">☀️ End day</button><button id="save">💾 Save</button><button id="reset">↻ Restart</button></div>
+</section>
+<section class="panel full"><h2>🎯 Your mission</h2><div id="mission">Make your first sale and grow your cash balance.</div><h2 style="margin-top:14px">📜 Activity</h2><div class="log" id="log">Welcome, entrepreneur! You have UGX 100,000 in starting capital.</div></section>
+</main><footer>Fictional game currency only · Progress saves on this device · BROWNZ TYCOON</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const fmt=n=>'UGX '+Math.floor(n).toLocaleString('en-US');
+let s={cash:100000,stock:10,day:1,revenue:0,profit:0,staff:false,level:1,sales:0};
+const $=id=>document.getElementById(id);
+function log(t){$('log').innerHTML=t+'<br>'+ $('log').innerHTML}
+function render(){
+$('cash').textContent=$('cashTop').textContent=fmt(s.cash);$('stock').textContent=s.stock+' units';$('day').textContent=s.day;
+$('shopStatus').textContent=(s.level===1?'A small neighbourhood shop.':'A renovated mini-market.')+(s.staff?' Assistant hired.':' No assistant yet.');
+$('report').textContent='Total revenue: '+fmt(s.revenue)+' · Estimated net profit: '+fmt(s.profit)+' · Sales completed: '+s.sales;
+$('mission').textContent=s.revenue<25000?'Mission: Reach UGX 25,000 in sales revenue.':s.level===1?'Mission complete! Upgrade your shop to unlock the next stage.':s.staff?'Great work! Your business is growing.':'Next mission: Hire an assistant to serve more customers.';
+$('buy').disabled=s.cash<20000;$('sell').disabled=s.stock<1;$('upgrade').disabled=s.cash<80000||s.level>1;$('hire').disabled=s.cash<30000||s.staff;
+}
+$('buy').onclick=()=>{if(s.cash<20000)return;s.cash-=20000;s.stock+=5;log('Bought 5 units of stock for UGX 20,000.');render()};
+$('sell').onclick=()=>{let q=Math.min(5,s.stock);if(!q)return;let income=q*7000,cost=q*4000;s.stock-=q;s.cash+=income;s.revenue+=income;s.profit+=income-cost;s.sales+=q;log('Sold '+q+' units. Revenue '+fmt(income)+', gross profit '+fmt(income-cost)+'.');render()};
+$('upgrade').onclick=()=>{if(s.cash<80000||s.level>1)return;s.cash-=80000;s.level=2;log('Shop upgraded to a mini-market!');render()};
+$('hire').onclick=()=>{if(s.cash<30000||s.staff)return;s.cash-=30000;s.staff=true;log('You hired your first assistant.');render()};
+$('nextDay').onclick=()=>{s.day++;if(s.staff){s.cash-=5000;s.profit-=5000;log('Day '+s.day+': paid assistant salary of UGX 5,000.')}else log('Day '+s.day+' begins. Keep serving customers!');render()};
+$('save').onclick=()=>{localStorage.setItem('brownz-tycoon-save',JSON.stringify(s));log('Game saved on this device.')};
+$('reset').onclick=()=>{if(confirm('Start a new game? Your saved progress will be replaced.')){s={cash:100000,stock:10,day:1,revenue:0,profit:0,staff:false,level:1,sales:0};localStorage.removeItem('brownz-tycoon-save');log('New business started.');render()}};
+try{const old=JSON.parse(localStorage.getItem('brownz-tycoon-save'));if(old&&typeof old.cash==='number')s=old}catch(e){}
+render();
+try{
+const canvas=$('game'),scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91b9d4);scene.fog=new THREE.Fog(0x91b9d4,65,180);
+const camera=new THREE.PerspectiveCamera(43,1,.1,260);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;
+scene.add(new THREE.HemisphereLight(0xe8f4ff,0x4b5d4d,1.35));
+const sun=new THREE.DirectionalLight(0xffe4b4,2.15);sun.position.set(-35,55,28);sun.castShadow=true;
+sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
+const fill=new THREE.DirectionalLight(0x9bc9ff,.45);fill.position.set(25,18,-30);scene.add(fill);
+const mat=(c,r=.72,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+function box(x,y,z,w,h,d,color,opts={}){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,opts.r??.72,opts.m??0));mesh.position.set(x,y+h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh}
+function plane(x,y,z,w,d,color){const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(color));mesh.rotation.x=-Math.PI/2;mesh.position.set(x,y,z);mesh.receiveShadow=true;scene.add(mesh);return mesh}
+plane(0,-.16,0,180,170,0x687f65);
+plane(0,-.045,8,160,13,0x293440);
+for(let x=-75;x<80;x+=6)box(x,.01,8,.13,.025,10,0xe8d49d);
+box(0,.02,.3,160,.15,3.2,0xb8b9b0);box(0,.02,15.7,160,.15,3.2,0xb8b9b0);
+// Glass-and-steel downtown skyline
+const towerColors=[0x9fb8c7,0x6e8da4,0xb2c5ce,0x839eae,0xc5d0d2,0x718a9d];
+for(let row=0;row<3;row++)for(let i=0;i<10;i++){
+ const x=-54+i*12+(row%2?3:0),z=-42-row*19,h=18+((i*13+row*7)%31),w=8.2;
+ box(x,0,z,w,h,8,towerColors[(i+row)%towerColors.length],{r:.28,m:.28});
+ box(x,h,z,w+.35,.55,8.35,0x31485a,{r:.32,m:.35});
+ // Reflective window bands
+ for(let y=2;y<h-1;y+=2.6){
+  box(x,y,z+4.07,w-.65,.11,.06,0x294b63,{r:.2,m:.3});
+  for(let wx=-3;wx<=3;wx++)box(x+wx,y+.25,z+4.1,.055,1.65,.045,0xc5d9df,{r:.22,m:.35});
+ }
+ // Crown / rooftop feature
+ box(x,h+.6,z,2.1,1.2,2.1,0x526d7e,{r:.35,m:.25});
+}
+// Luxury boulevard and sidewalks
+for(let side of [-1,1])for(let i=-70;i<75;i+=4)box(i,.11,side===-1?-.9:17.9,3.6,.15,.18,0xd6c7a8);
+for(let i=-68;i<70;i+=14){
+ box(i,0,2.2,.18,5,.18,0x343d46);
+ const lamp=new THREE.Mesh(new THREE.SphereGeometry(.36,12,10),new THREE.MeshStandardMaterial({color:0xffe7ae,emissive:0xc28b35,emissiveIntensity:.45}));lamp.position.set(i,5.1,2.2);scene.add(lamp);
+}
+// Signature premium headquarters
+box(0,0,-1,17,.5,14,0xaaa99a);
+box(0,.5,-1,13,7.2,10,0x1c3449,{r:.22,m:.45});
+box(0,7.8,-1,14,.45,11,0x243d53,{r:.28,m:.35});
+for(let floor=1.3;floor<7;floor+=1.4){
+ box(-6.55,floor,-1, .08,1.05,9.4,0xc4d7df,{r:.18,m:.5});
+ box(6.55,floor,-1, .08,1.05,9.4,0xc4d7df,{r:.18,m:.5});
+}
+box(0,8.35,-1,8,.5,3,0x182a3d,{r:.25,m:.4});
+box(0,8.65,-1,7,.12,2,0xd6ae5d,{r:.25,m:.45});
+// Golden branded shop frontage in front of HQ
+box(0,0,8,12,.4,8,0xb7a889);
+box(0,.4,8,10,4.7,6.2,0xe4b95f);
+box(0,5.15,8,10.8,.4,6.8,0x1b3048);
+box(0,4.75,11.15,9.3,.8,.16,0x172b40);
+box(0,4.78,11.25,8.3,.34,.04,0xf4c96b);
+box(-3,2.1,11.14,2.7,2.6,.12,0x5e9bb0,{r:.18,m:.25});
+box(3,2.1,11.14,2.7,2.6,.12,0x5e9bb0,{r:.18,m:.25});
+box(0,1.7,11.2,1.35,3.2,.16,0x243c51);
+box(0,3.55,11.55,10,.22,1.1,0xf4eee0);
+for(let i=0;i<10;i++)box(-4.5+i,3.55,12.1,.45,.27,.08,i%2?0xe45b4f:0xf8e6c6);
+// Mansion estate on the side of the district
+box(37,0,-4,19,.5,17,0x9b9b8d);
+box(37,.5,-4,15,6.2,12,0xe4ded0);
+box(37,6.7,-4,16,.5,13,0x35495b);
+box(37,7.2,-4,8,2.5,8,0xddd4c3);
+for(let x of [32,42]){box(x,1.2,2.15,2.2,3.1,.12,0x5b8292);box(x,1.1,-10,2.2,2.7,.12,0x5b8292)}
+// Palm trees and landscaped planters
+function palm(x,z){
+ box(x,0,z,.55,.22,.55,0x8d826a);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,4.2,8),mat(0x866044));trunk.position.set(x,2.2,z);trunk.castShadow=true;scene.add(trunk);
+ for(let k=0;k<7;k++){const a=k*Math.PI*2/7;const leaf=new THREE.Mesh(new THREE.ConeGeometry(.34,3.5,5),mat(0x34764d));leaf.position.set(x+Math.cos(a)*1.1,4.15+Math.sin(a)*.25,z+Math.sin(a)*1.1);leaf.rotation.z=Math.PI/2;leaf.rotation.y=-a;leaf.castShadow=true;scene.add(leaf)}
+}
+for(let i=0;i<12;i++){palm(-48+i*8,20);if(i%2===0)palm(-44+i*8,-12)}
+// Ornamental pools and garden beds
+box(-22,.02,25,15,.25,7,0x9d9a83);
+box(-22,.17,25,12,.08,4.8,0x3d9db4,{r:.2,m:.25});
+for(let i=0;i<8;i++){const bush=new THREE.Mesh(new THREE.SphereGeometry(.9,12,10),mat(i%2?0x397b4d:0x4d8b57));bush.position.set(-34+i*3,.8,23);scene.add(bush)}
+// Premium cars: body, cabin, glass, wheels and metallic trim
+function car(x,z,color){
+ box(x,.48,z,4.2,.85,1.9,color,{r:.25,m:.65});
+ box(x,1.23,z-.08,2.5,.85,1.58,0x86aebe,{r:.16,m:.45});
+ box(x,1.67,z-.08,2.3,.12,1.45,0x243c4d,{r:.2,m:.4});
+ for(let dx of [-1.35,1.35])for(let dz of [-.83,.83]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.22,18),mat(0x171b21,.8,.1));wheel.rotation.z=Math.PI/2;wheel.position.set(x+dx,.42,z+dz);scene.add(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.235,16),mat(0xc9cdd0,.25,.8));hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);scene.add(hub);
+ }
+ box(x-1.95,.85,z-.97,.25,.22,.05,0xffe5a6);box(x+1.95,.85,z-.97,.25,.22,.05,0xffe5a6);
+}
+car(-13,13,0x182f50);car(16,15,0x8b2025);car(30,10,0xc5a34f);car(-30,14,0xe5e7e9);
+// Soft cloud clusters
+for(let i=0;i<8;i++){const cloud=new THREE.Group();for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(1.1+(j%2)*.35,10,8),mat(0xf4f8fa));puff.position.set(j*.95,(j%2)*.25,0);cloud.add(puff)}cloud.position.set(-58+i*17,29+(i%3)*3,-60);scene.add(cloud)}
+let drag=false,lastX=0,angle=0;
+canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
+canvas.addEventListener('pointermove',e=>{if(drag){angle+=(e.clientX-lastX)*.005;lastX=e.clientX}});
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+window.addEventListener('resize',resize);resize();
+function animate(){requestAnimationFrame(animate);camera.position.x=39*Math.sin(angle+.68);camera.position.z=39*Math.cos(angle+.68);camera.position.y=21;camera.lookAt(0,4,0);renderer.render(scene,camera)}animate();
+}catch(e){$('scene').insertAdjacentHTML('beforeend','<div class="sceneTag">3D view unavailable on this browser; business controls still work.</div>')}
+
+})();
+</script></body></html>
